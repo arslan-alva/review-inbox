@@ -1,0 +1,5 @@
+{
+  "name": "review-inbox",
+  "owner": { "name": "arslan-alva" },
+  "plugins": [{ "name": "review-inbox", "source": "./" }]
+}

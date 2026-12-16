@@ -1,0 +1,32 @@
+{
+  "name": "review-inbox",
+  "version": "0.1.0",
+  "description": "A live pane of the open GitHub PRs that wait for your review, with filters for your own, approved and draft PRs",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "pollSeconds": {
+      "type": "number",
+      "title": "Poll interval in seconds",
+      "description": "How often the pane asks GitHub for review requests",
+      "default": 60
+    },
+    "reviewCommand": {
+      "type": "string",
+      "title": "Review command",
+      "description": "The text that the Review button puts in the prompt, before the PR URL",
+      "default": "/bench:review"
+    },
+    "ghPath": {
+      "type": "string",
+      "title": "gh command",
+      "description": "The GitHub CLI to run; give the full path when the app cannot find gh on its PATH",
+      "default": "gh"
+    },
+    "workspaceFolder": {
+      "type": "string",
+      "title": "Workspace folder",
+      "description": "The folder that holds your repository checkouts, for example ~/code. Review opens the new session in <workspace>/<repository name> when that folder exists, else in the workspace. Empty: the current session's folder.",
+      "default": ""
+    }
+  }
+}
