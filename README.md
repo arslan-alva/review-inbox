@@ -11,7 +11,7 @@ A Claude Code mod that shows the open GitHub pull requests that wait for your re
 
 ## Filters
 
-The pane has one "Show" row of chips. A filled chip shows that kind of PR, and an outlined chip hides it. The mod keeps your choice across sessions.
+The pane has one "Show" row of chips. A filled chip shows that kind of PR, and an outlined chip hides it. All sessions share your choice: an open session picks up a change at its next check, within a minute, or at once when you open its pane.
 
 - Team requests (shown by default): a PR that requests a review only from one of your teams, not from you by name.
 - Approved (hidden by default).
@@ -29,7 +29,7 @@ The mod raises system notifications through Claude Code:
 - New PRs: one notification when a PR that matches the filters starts to wait for your review. The first check of a session raises none, so a restart does not repeat old PRs.
 - Hourly summary: once an hour, a notification with the count of waiting PRs and their titles, for example "👀 3 PRs waiting for review". It is skipped when nothing waits.
 
-Open the "🔔 Notifications" section in the pane to turn each kind on or off and to set the active hours. Outside the active hours the mod stays quiet; the same start and end hour means all day. The default is 09:00 to 18:00. The mod keeps these settings across sessions.
+Open the "🔔 Notifications" section in the pane to turn each kind on or off and to set the active hours. Outside the active hours the mod stays quiet; the same start and end hour means all day. The default is 09:00 to 18:00. All sessions share these settings in the same way.
 
 Every open session runs the mod, but each notification goes out once: the sessions share a small record of what they already sent.
 

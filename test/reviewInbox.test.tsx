@@ -376,3 +376,22 @@ test('Open on GitHub opens the search that matches the chips', async ($, on) => 
   expect(link.searchParams.get('q')).toBe('is:pr is:open archived:false review-requested:@me -author:@me -review:approved draft:false')
   await ui.unmount()
 })
+
+test('a filter change saved by another session reaches this session at the next check', async ($, on) => {
+  const shared: Record<string, unknown> = {}
+  on('store.get', (_: unknown, e: { key: string }) => ({ value: shared[e.key] }))
+  on('store.set', (_: unknown, e: { key: string; value: unknown }) => {
+    shared[e.key] = e.value
+
+    return { value: { isSet: true, version: 1 } }
+  })
+  const clock = await startSession($, on, SEARCH, 0, [], [], [], false)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'review.https://github.com/example-org/api/pull/3' })).toBeUndefined()
+
+  shared.filters = { ...(shared.filters as object), hideApproved: false }
+  await clock.advance(60_000)
+
+  expect(await ui.find({ key: 'review.https://github.com/example-org/api/pull/3' })).toBeDefined()
+  await ui.unmount()
+})

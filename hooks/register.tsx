@@ -210,7 +210,23 @@ async function showCount($: Engine): Promise<void> {
   }
 }
 
+async function loadSettings($: Engine): Promise<void> {
+  const stored = (await $.store.get(STORE_FILTERS)) as Partial<Filters> | undefined
+  const nextFilters = { ...DEFAULT_FILTERS, ...stored, hideMine: true }
+  const storedNotify = (await $.store.get(STORE_NOTIFY)) as Partial<NotifySettings> | undefined
+  const nextNotify = { ...DEFAULT_NOTIFY, ...storedNotify }
+
+  if (JSON.stringify(await read($, filters)) !== JSON.stringify(nextFilters)) {
+    await update($, filters, () => nextFilters)
+  }
+
+  if (JSON.stringify(await read($, notify)) !== JSON.stringify(nextNotify)) {
+    await update($, notify, () => nextNotify)
+  }
+}
+
 async function showPane($: Engine): Promise<void> {
+  await loadSettings($)
   const isOpen = (await $.ui.panes()).some(pane => pane.id === PANE)
 
   if (isOpen && (lastPlacement === 'widget' || lastPlacement === 'full')) {
@@ -226,6 +242,7 @@ async function refresh($: Engine): Promise<void> {
   }
 
   isFetching = true
+  await loadSettings($)
   await update($, inbox, current => ({ ...current, isLoading: true }))
 
   try {
@@ -309,10 +326,7 @@ export const register: Register = (on, options) => {
       name: 'review-inbox',
       description: 'Open the pane of PRs that wait for your review',
     })
-    const stored = (await $.store.get(STORE_FILTERS)) as Partial<Filters> | undefined
-    await update($, filters, () => ({ ...DEFAULT_FILTERS, ...stored, hideMine: true }))
-    const storedNotify = (await $.store.get(STORE_NOTIFY)) as Partial<NotifySettings> | undefined
-    await update($, notify, () => ({ ...DEFAULT_NOTIFY, ...storedNotify }))
+    await loadSettings($)
     $.ui.status(undefined)
     $.clock.after(0, () => void refresh($))
     $.clock.every(config.pollMs, () => void refresh($))
@@ -321,6 +335,7 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'review-inbox' }, async $ => {
+    await loadSettings($)
     await refresh($)
     await $.ui.open({ id: PANE, title: await readTitle($) })
     const current = await read($, inbox)
