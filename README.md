@@ -1,6 +1,6 @@
 # review-inbox
 
-A Claude Code mod that shows the open GitHub pull requests that wait for your review, in a live pane beside the chat. The pane lists each PR that asks for a review from you or from one of your teams, and it checks GitHub again every 60 seconds.
+A Claude Code mod that shows, in a live pane beside the chat, the open GitHub pull requests that wait for your review and your own open pull requests that wait for others. The pane has two tabs, Inbox and Outbox, and it checks GitHub again every 60 seconds.
 
 ## What it shows
 
@@ -9,9 +9,29 @@ A Claude Code mod that shows the open GitHub pull requests that wait for your re
 - A "🔍 /bench:review" button on each row, named after the `reviewCommand` setting, which opens a new Code session with `/bench:review <PR URL>` in its prompt. The session opens in `<workspace>/<repository name>` when that folder exists, else in the workspace, else in the current session's folder (see `workspaceFolder`). The mod opens a `claude://code/new` link with the system opener (`open` on macOS, `xdg-open` on Linux).
 - The count as a button in the footer under the message box. A click on it opens the pane in the side panel. The labels are "⏳ PRs" while the first check runs, "✅ 0 PRs", "👀 3 PRs", "🔥 6 PRs" from 5 PRs on, and "⚠️ GitHub error". The pane stays closed until you click the button or run `/review-inbox`.
 
+## Outbox
+
+The Outbox tab lists your own open PRs, oldest first. Each card shows:
+
+- the title, the repository and number, and how long the PR has been open, in amber after 1 day and in red after 3 days;
+- the review state: "Waiting", "Changes requested" or "Approved";
+- who it waits on: each requested reviewer and team, the reviewers who asked for changes, or the reviewers who approved.
+
+A PR with requested changes has a "💬 /bench:address-pr-feedback" button, and an approved PR has a "🚀 /bench:land-pr" button. A waiting PR has no button. The commands come from the `feedbackCommand` and `landCommand` settings.
+
+The button looks for the Code session that the desktop app has bound to the PR, because that session usually built the PR and has its full context:
+
+- When this session is bound to the PR, the command goes straight into its message box.
+- When another session is bound to it, the mod hands the command to that session and opens it with a `claude://code/continue` link. That session puts the command in its own message box within a few seconds.
+- When no session is bound to it, the mod opens a new session with the command, like the Review button.
+
+The desktop app records the bound PRs of each session on disk. The mod reads those records, so this lookup works only in the desktop app.
+
+The Outbox has its own "Show" row: Changes requested and Approved are shown by default, and Drafts are hidden. The footer button adds the Outbox count after the Inbox count, for example "👀 3 PRs · 📤 2".
+
 ## Filters
 
-The pane has one "Show" row of chips. A filled chip shows that kind of PR, and an outlined chip hides it. All sessions share your choice: an open session picks up a change at its next check, within a minute, or at once when you open its pane.
+The Inbox tab has one "Show" row of chips. A filled chip shows that kind of PR, and an outlined chip hides it. All sessions share your choice: an open session picks up a change at its next check, within a minute, or at once when you open its pane.
 
 - Team requests (shown by default): a PR that requests a review only from one of your teams, not from you by name.
 - Approved (hidden by default).
@@ -51,9 +71,10 @@ Then open the pane with `/review-inbox`.
 
 Set them with `/plugin configure review-inbox@review-inbox` in a terminal session, or pipe a JSON object to `claude plugin configure review-inbox@review-inbox --values-stdin`.
 
-
 - `pollSeconds`: how often the mod asks GitHub, in seconds (default 60, at least 15).
 - `reviewCommand`: the text that the Review button puts before the PR URL in the new session's prompt (default `/bench:review`).
+- `landCommand`: the command that the Outbox button runs for an approved PR (default `/bench:land-pr`).
+- `feedbackCommand`: the command that the Outbox button runs for a PR with requested changes (default `/bench:address-pr-feedback`).
 - `workspaceFolder`: the folder that holds your repository checkouts, for example `~/code`. Empty by default, which opens reviews in the current session's folder.
 - `ghPath`: the full path of `gh` when the app cannot find it on its PATH (default `gh`).
 

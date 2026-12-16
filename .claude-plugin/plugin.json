@@ -1,7 +1,7 @@
 {
   "name": "review-inbox",
   "version": "0.1.0",
-  "description": "A live pane of the open GitHub PRs that wait for your review, with filters for your own, approved and draft PRs",
+  "description": "A live pane of the GitHub PRs that wait for your review, and of your own PRs that wait for others",
   "types": "./types/index.d.ts",
   "userConfig": {
     "pollSeconds": {
@@ -15,6 +15,18 @@
       "title": "Review command",
       "description": "The text that the Review button puts in the prompt, before the PR URL",
       "default": "/bench:review"
+    },
+    "landCommand": {
+      "type": "string",
+      "title": "Land command",
+      "description": "The command that the Outbox button runs for an approved PR, before the PR URL",
+      "default": "/bench:land-pr"
+    },
+    "feedbackCommand": {
+      "type": "string",
+      "title": "Feedback command",
+      "description": "The command that the Outbox button runs for a PR with requested changes, before the PR URL",
+      "default": "/bench:address-pr-feedback"
     },
     "ghPath": {
       "type": "string",
